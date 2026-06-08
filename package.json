@@ -1,0 +1,11 @@
+{
+  "name": "cloudapi-forge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-cloud API deployment and operations platform",
+  "scripts": {
+    "test": "node tests/validate.mjs",
+    "check": "node --check app.js && node tests/validate.mjs",
+    "start": "node server.mjs"
+  }
+}

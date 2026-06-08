@@ -1,0 +1,7 @@
+services:
+  cloudapi-forge:
+    build: .
+    image: cloudapi-forge:local
+    ports:
+      - "9100:8080"
+    restart: unless-stopped

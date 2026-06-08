@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101418">
+  <title>CloudAPI Forge | Deployment Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <strong>CloudAPI Forge</strong>
+          <span>Deploy. Observe. Scale.</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview">
+          <svg><use href="#icon-grid"></use></svg><span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="apis">
+          <svg><use href="#icon-box"></use></svg><span>APIs</span><span class="nav-count">4</span>
+        </button>
+        <button class="nav-item" data-view="pipelines">
+          <svg><use href="#icon-git"></use></svg><span>Pipelines</span>
+        </button>
+        <button class="nav-item" data-view="monitoring">
+          <svg><use href="#icon-pulse"></use></svg><span>Monitoring</span>
+        </button>
+        <button class="nav-item" data-view="logs">
+          <svg><use href="#icon-terminal"></use></svg><span>Logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="provider-status">
+          <div class="provider-row">
+            <span class="provider-icon aws">AWS</span>
+            <span>Connected</span><i></i>
+          </div>
+          <div class="provider-row">
+            <span class="provider-icon azure">AZ</span>
+            <span>Connected</span><i></i>
+          </div>
+        </div>
+        <button class="profile">
+          <span class="avatar">MK</span>
+          <span><strong>DevOps Admin</strong><small>Production org</small></span>
+          <svg><use href="#icon-chevron"></use></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="page-heading">
+          <button class="icon-button menu-button" id="menuButton" aria-label="Open navigation">
+            <svg><use href="#icon-menu"></use></svg>
+          </button>
+          <div>
+            <h1 id="pageTitle">Operations overview</h1>
+            <p id="pageSubtitle">Live state across your cloud infrastructure</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="system-health"><i></i><span>All systems operational</span></div>
+          <button class="icon-button" aria-label="Notifications" title="Notifications">
+            <svg><use href="#icon-bell"></use></svg><span class="notification-dot"></span>
+          </button>
+          <button class="primary-button" id="deployButton">
+            <svg><use href="#icon-rocket"></use></svg><span>New deployment</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="overviewView">
+          <div class="metric-grid">
+            <article class="metric">
+              <div class="metric-top"><span>Active APIs</span><svg><use href="#icon-box"></use></svg></div>
+              <strong>4</strong>
+              <small><b>+1</b> this month</small>
+            </article>
+            <article class="metric">
+              <div class="metric-top"><span>Deployments</span><svg><use href="#icon-rocket"></use></svg></div>
+              <strong>28</strong>
+              <small><b>+12%</b> from last month</small>
+            </article>
+            <article class="metric">
+              <div class="metric-top"><span>Success rate</span><svg><use href="#icon-check"></use></svg></div>
+              <strong>98.7%</strong>
+              <small><b>+2.1%</b> from last month</small>
+            </article>
+            <article class="metric">
+              <div class="metric-top"><span>Avg. response</span><svg><use href="#icon-clock"></use></svg></div>
+              <strong>142<em>ms</em></strong>
+              <small><b class="good-down">-18ms</b> from last week</small>
+            </article>
+          </div>
+
+          <div class="overview-grid">
+            <section class="panel deployment-panel">
+              <div class="panel-header">
+                <div><h2>Recent deployments</h2><p>Build and release activity</p></div>
+                <button class="text-button" data-jump="pipelines">View all <svg><use href="#icon-arrow"></use></svg></button>
+              </div>
+              <div class="deployment-list" id="recentDeployments"></div>
+            </section>
+
+            <section class="panel health-panel">
+              <div class="panel-header">
+                <div><h2>API health</h2><p>Past 24 hours</p></div>
+                <button class="icon-button small" aria-label="More options"><svg><use href="#icon-more"></use></svg></button>
+              </div>
+              <div class="health-score">
+                <div class="score-ring"><span>99.9<small>%</small></span></div>
+                <div><strong>Healthy</strong><p>All APIs are responding normally.</p></div>
+              </div>
+              <div class="health-list" id="healthList"></div>
+            </section>
+          </div>
+
+          <div class="overview-grid lower-grid">
+            <section class="panel traffic-panel">
+              <div class="panel-header">
+                <div><h2>Request traffic</h2><p>Requests across all APIs</p></div>
+                <select id="trafficRange" aria-label="Traffic time range">
+                  <option value="24">Last 24 hours</option>
+                  <option value="12">Last 12 hours</option>
+                  <option value="6">Last 6 hours</option>
+                </select>
+              </div>
+              <div class="chart-summary">
+                <strong>1.28M</strong><span>total requests</span><b>+8.4%</b>
+              </div>
+              <div class="traffic-chart" id="trafficChart" aria-label="Request traffic chart"></div>
+              <div class="chart-labels"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
+            </section>
+
+            <section class="panel activity-panel">
+              <div class="panel-header"><div><h2>Activity</h2><p>Latest infrastructure events</p></div></div>
+              <div class="activity-list" id="activityList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="apisView">
+          <div class="section-toolbar">
+            <div class="search-box"><svg><use href="#icon-search"></use></svg><input id="apiSearch" type="search" placeholder="Search APIs"></div>
+            <div class="toolbar-actions">
+              <select id="environmentFilter" aria-label="Filter by environment"><option>All environments</option><option>Production</option><option>Staging</option></select>
+              <button class="secondary-button" id="registerApiButton"><svg><use href="#icon-plus"></use></svg>Register API</button>
+            </div>
+          </div>
+          <div class="api-table panel">
+            <div class="table-head"><span>API</span><span>Environment</span><span>Provider</span><span>Health</span><span>Requests</span><span>Latency</span><span></span></div>
+            <div id="apiRows"></div>
+          </div>
+        </section>
+
+        <section class="view" id="pipelinesView">
+          <div class="pipeline-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div><h2>Release pipeline</h2><p>Automated build and deployment workflow</p></div>
+                <button class="primary-button compact" id="runPipelineButton"><svg><use href="#icon-play"></use></svg>Run pipeline</button>
+              </div>
+              <div class="pipeline-flow" id="pipelineFlow"></div>
+              <div class="pipeline-console">
+                <div class="console-bar"><span><i></i><i></i><i></i></span><strong>build-output</strong><button id="clearConsole">Clear</button></div>
+                <pre id="pipelineConsole"></pre>
+              </div>
+            </section>
+            <section class="panel release-panel">
+              <div class="panel-header"><div><h2>Release history</h2><p>Production versions</p></div></div>
+              <div id="releaseHistory"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="monitoringView">
+          <div class="monitor-grid">
+            <section class="panel wide-monitor">
+              <div class="panel-header">
+                <div><h2>Service performance</h2><p>Live response time by service</p></div>
+                <span class="live-label"><i></i>Live</span>
+              </div>
+              <div class="performance-chart" id="performanceChart"></div>
+              <div class="legend"><span><i class="green"></i>Payment API</span><span><i class="blue"></i>Users API</span><span><i class="yellow"></i>Orders API</span></div>
+            </section>
+            <section class="panel alerts-panel">
+              <div class="panel-header"><div><h2>Active alerts</h2><p>Rules needing attention</p></div><span class="alert-count">1</span></div>
+              <div class="alert-item warning"><svg><use href="#icon-alert"></use></svg><div><strong>Elevated latency</strong><p>Orders API p95 above 400ms</p><small>Started 8 min ago</small></div></div>
+              <div class="empty-alerts"><svg><use href="#icon-check"></use></svg><span>No other active alerts</span></div>
+            </section>
+          </div>
+          <div class="monitor-grid stats-row">
+            <article class="panel stat-panel"><span>CPU usage</span><strong>42%</strong><div class="progress"><i style="width:42%"></i></div><small>8 instances</small></article>
+            <article class="panel stat-panel"><span>Memory usage</span><strong>61%</strong><div class="progress blue"><i style="width:61%"></i></div><small>9.8 GB / 16 GB</small></article>
+            <article class="panel stat-panel"><span>Error rate</span><strong>0.13%</strong><div class="progress yellow"><i style="width:13%"></i></div><small>1,664 / 1.28M requests</small></article>
+          </div>
+        </section>
+
+        <section class="view" id="logsView">
+          <section class="panel logs-panel">
+            <div class="section-toolbar logs-toolbar">
+              <div class="search-box"><svg><use href="#icon-search"></use></svg><input id="logSearch" type="search" placeholder="Search logs"></div>
+              <div class="toolbar-actions">
+                <select id="logLevel"><option>All levels</option><option>INFO</option><option>WARN</option><option>ERROR</option></select>
+                <button class="icon-button" id="pauseLogs" title="Pause live logs"><svg><use href="#icon-pause"></use></svg></button>
+                <button class="secondary-button" id="exportLogs"><svg><use href="#icon-download"></use></svg>Export</button>
+              </div>
+            </div>
+            <div class="log-stream" id="logStream"></div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="deploymentModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deployModalTitle">
+      <div class="modal-header"><div><h2 id="deployModalTitle">Create deployment</h2><p>Configure and release an API version</p></div><button class="icon-button close-modal" aria-label="Close"><svg><use href="#icon-close"></use></svg></button></div>
+      <form id="deploymentForm">
+        <label>API<select id="deployApi"><option>payment-api</option><option>users-api</option><option>orders-api</option><option>notification-api</option></select></label>
+        <div class="form-row">
+          <label>Version<input id="deployVersion" value="v2.4.1" required></label>
+          <label>Environment<select id="deployEnvironment"><option>Production</option><option>Staging</option></select></label>
+        </div>
+        <label>Cloud provider
+          <span class="segmented">
+            <input type="radio" name="provider" id="providerAws" value="AWS" checked><label for="providerAws">AWS</label>
+            <input type="radio" name="provider" id="providerAzure" value="Azure"><label for="providerAzure">Azure</label>
+          </span>
+        </label>
+        <label>Release note<textarea id="deployNote" rows="3" placeholder="Describe what changed"></textarea></label>
+        <div class="modal-actions"><button type="button" class="secondary-button close-modal">Cancel</button><button type="submit" class="primary-button"><svg><use href="#icon-rocket"></use></svg>Start deployment</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="registerModal" aria-hidden="true">
+    <div class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+      <div class="modal-header"><div><h2 id="registerTitle">Register API</h2><p>Add an API to your catalog</p></div><button class="icon-button close-register" aria-label="Close"><svg><use href="#icon-close"></use></svg></button></div>
+      <form id="registerForm">
+        <label>API name<input id="newApiName" placeholder="inventory-api" pattern="[a-z0-9-]+" required></label>
+        <label>Repository<input id="newApiRepo" placeholder="github.com/org/inventory-api" required></label>
+        <div class="form-row"><label>Environment<select id="newApiEnv"><option>Staging</option><option>Production</option></select></label><label>Provider<select id="newApiProvider"><option>AWS</option><option>Azure</option></select></label></div>
+        <div class="modal-actions"><button type="button" class="secondary-button close-register">Cancel</button><button type="submit" class="primary-button">Register API</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24"><path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="m3 8 9 5 9-5M3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+    <symbol id="icon-git" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 9v12M18 15V9a3 3 0 0 0-3-3H9"/></symbol>
+    <symbol id="icon-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-8 4 16 2-8h6"/></symbol>
+    <symbol id="icon-terminal" viewBox="0 0 24 24"><path d="m4 17 6-5-6-5M12 19h8"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M13.7 21h-3.4"/></symbol>
+    <symbol id="icon-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09ZM12 15l-3-3a22 22 0 0 1 2-3.95A12.7 12.7 0 0 1 22 2c0 2.72-.78 7.5-6.05 11a22.4 22.4 0 0 1-3.95 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8V4Z"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M10.3 3.7 2.2 18a2 2 0 0 0 1.8 3h16a2 2 0 0 0 1.8-3L13.7 3.7a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  </svg>
+  <script src="app.js"></script>
+</body>
+</html>

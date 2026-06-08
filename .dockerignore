@@ -1,0 +1,12 @@
+.git
+.github
+.agents
+.codex
+backend
+frontend
+tests
+k8s
+screenshots
+*.md
+*.ps1
+docker-compose.yml
