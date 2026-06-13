@@ -45,6 +45,26 @@ const titles = {
   logs: ["Live logs", "Search and inspect application events"]
 };
 
+async function apiRequest(path, options = {}) {
+  const response = await fetch(path, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || `Request failed with ${response.status}`);
+  }
+  return response.json();
+}
+
+function applyServerState(nextState) {
+  state.apis = nextState.apis || state.apis;
+  state.deployments = nextState.deployments || state.deployments;
+  state.releases = nextState.releases || state.releases;
+  state.activities = nextState.activities || state.activities;
+  state.logs = nextState.logs || state.logs;
+}
+
 function svg(id) {
   return `<svg><use href="#${id}"></use></svg>`;
 }
@@ -101,6 +121,7 @@ function renderApis() {
       <button class="row-menu" aria-label="API options">${svg("icon-more")}</button>
     </div>`).join("") : `<div class="empty-state">No APIs match this filter.</div>`;
   document.querySelector(".nav-count").textContent = state.apis.length;
+  document.getElementById("deployApi").innerHTML = state.apis.map(api => `<option>${api.name}</option>`).join("");
 }
 
 function renderActivity() {
@@ -157,7 +178,7 @@ function renderLogs() {
     <div class="log-line"><span class="log-time">${log[0]}</span><span class="log-level ${log[1]}">${log[1]}</span><span class="log-service">${log[2]}</span><span>${log[3]}</span></div>`).join("");
 }
 
-async function runPipeline(api = "payment-api", version = "v2.4.1", provider = "AWS", env = "Production") {
+async function runPipeline(api = "payment-api", version = "v2.4.1", provider = "AWS", env = "Production", note = "Automated production release") {
   if (state.pipelineRunning) {
     showToast("Pipeline already running", "Wait for the active release to complete.");
     return;
@@ -196,6 +217,14 @@ async function runPipeline(api = "payment-api", version = "v2.4.1", provider = "
   state.releases.unshift({ version: `${api} · ${version}`, note: document.getElementById("deployNote").value || "Automated production release", time: "Just now", current: true });
   state.releases.slice(1).forEach(item => item.current = false);
   state.activities.unshift({ icon: "icon-rocket", title: "Deployment completed", detail: `${api} ${version} to ${env.toLowerCase()}`, time: "Now" });
+  try {
+    applyServerState(await apiRequest("/api/deployments", {
+      method: "POST",
+      body: JSON.stringify({ api, version, provider, env, note })
+    }));
+  } catch (error) {
+    showToast("Deployment saved locally", "The API update failed after the pipeline completed.");
+  }
   renderDeployments();
   renderReleases();
   renderActivity();
@@ -238,13 +267,31 @@ function wireEvents() {
   document.getElementById("deploymentForm").addEventListener("submit", event => {
     event.preventDefault();
     const provider = document.querySelector("input[name=provider]:checked").value;
-    const values = [document.getElementById("deployApi").value, document.getElementById("deployVersion").value, provider, document.getElementById("deployEnvironment").value];
+    const values = [document.getElementById("deployApi").value, document.getElementById("deployVersion").value, provider, document.getElementById("deployEnvironment").value, document.getElementById("deployNote").value || "Automated production release"];
     closeModal("deploymentModal");
     runPipeline(...values);
   });
-  document.getElementById("registerForm").addEventListener("submit", event => {
+  document.getElementById("registerForm").addEventListener("submit", async event => {
     event.preventDefault();
     const name = document.getElementById("newApiName").value;
+    try {
+      applyServerState(await apiRequest("/api/apis", {
+        method: "POST",
+        body: JSON.stringify({
+          name,
+          repo: document.getElementById("newApiRepo").value,
+          env: document.getElementById("newApiEnv").value,
+          provider: document.getElementById("newApiProvider").value
+        })
+      }));
+      renderAll();
+      closeModal("registerModal");
+      event.target.reset();
+      showToast("API registered", `${name} is now available in the catalog.`);
+      return;
+    } catch (error) {
+      showToast("Registration saved locally", "The API server did not accept the request.");
+    }
     state.apis.push({
       name,
       repo: document.getElementById("newApiRepo").value,
@@ -276,18 +323,31 @@ function wireEvents() {
   });
 }
 
-function tickLogs() {
+async function tickLogs() {
   if (state.logsPaused) return;
   const services = state.apis.map(api => api.name);
   const messages = ["Request completed GET /health 200", "Container health check passed", "Metrics batch published", "Database connection returned to pool"];
+  const service = services[Math.floor(Math.random() * services.length)];
+  const message = messages[Math.floor(Math.random() * messages.length)];
+  try {
+    const result = await apiRequest("/api/logs", {
+      method: "POST",
+      body: JSON.stringify({ level: "INFO", service, message })
+    });
+    state.logs = result.logs;
+    if (document.getElementById("logsView").classList.contains("active")) renderLogs();
+    return;
+  } catch (error) {
+    // Fall through to client-side log generation when the API is unreachable.
+  }
   const now = new Date();
   const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${now.toTimeString().slice(0, 8)}.${String(now.getMilliseconds()).padStart(3, "0")}`;
-  state.logs.unshift([stamp, "INFO", services[Math.floor(Math.random() * services.length)], messages[Math.floor(Math.random() * messages.length)]]);
+  state.logs.unshift([stamp, "INFO", service, message]);
   state.logs = state.logs.slice(0, 60);
   if (document.getElementById("logsView").classList.contains("active")) renderLogs();
 }
 
-function init() {
+function renderAll() {
   renderDeployments();
   renderHealth();
   renderApis();
@@ -297,6 +357,15 @@ function init() {
   renderPerformance();
   renderPipeline();
   renderLogs();
+}
+
+async function init() {
+  try {
+    applyServerState(await apiRequest("/api/state"));
+  } catch (error) {
+    showToast("Using local demo data", "The backend API is not reachable yet.");
+  }
+  renderAll();
   wireEvents();
   setInterval(tickLogs, 3500);
   setInterval(renderPerformance, 7000);
